@@ -38,8 +38,12 @@ function login(cfg) {
 const plain = v => 'mapValue' in v ? fields(v.mapValue.fields) : 'arrayValue' in v ? (v.arrayValue.values || []).map(plain) : 'integerValue' in v ? +v.integerValue : 'doubleValue' in v ? +v.doubleValue : 'stringValue' in v ? v.stringValue : 'booleanValue' in v ? v.booleanValue : null;
 const fields = f => { const o = {}; for (const k in f || {}) o[k] = plain(f[k]); return o };
 
-const HEAD=g=>{const b=g==='bn';return{Transactions:b?['তারিখ','ধরন','খাত','আয়','খরচ','ডলার','রেট','ক্লায়েন্ট','নোট','ID']:['Date','Type','Category','Income','Expense','USD','Rate','Client','Note','ID'],
- Summary:b?['মাস','আয়','খরচ','হাতে','ID']:['Month','Income','Expense','Balance','ID'],Debts:b?['তারিখ','নাম','ধরন','মোট','শোধ','বাকি','ফেরতের তারিখ','নোট','ID']:['Date','Person','Type','Total','Paid','Left','Due','Note','ID'],Budget:b?['খাত','মাসিক সীমা','ID']:['Category','Monthly limit','ID']}};
+const HEAD = {
+  Transactions: ['Date', 'Type', 'Category', 'Income', 'Expense', 'USD', 'Rate', 'Client', 'Note', 'ID'],
+  Summary: ['Month', 'Income', 'Expense', 'Balance', 'ID'],
+  Debts: ['Date', 'Person', 'Type', 'Total', 'Paid', 'Left', 'Due', 'Note', 'ID'],
+  Budget: ['Category', 'Monthly limit', 'ID']
+};
 const SCRIPT=app=>`on typed(s)
 if (length of s) is 2 then return ""
 set v to text 3 thru -1 of s
@@ -146,6 +150,16 @@ set value of cell j of row 1 of t to (item j of hs)
 end repeat
 end repeat
 end if
+if runMode is "rename" then
+repeat with i from 1 to nS
+set hs to item i of sHeads
+set t to table 1 of sheet (item i of sNames) of d
+if (value of cell (count of hs) of row 1 of t) is not "ID" then error "E_HEADER " & (item i of sNames)
+repeat with j from 1 to count of hs
+set value of cell j of row 1 of t to (item j of hs)
+end repeat
+end repeat
+end if
 repeat with i from 1 to nS
 set hasOps to false
 repeat with r in recs
@@ -226,18 +240,18 @@ end tell
 end timeout
 return "OK"
 end run`;
-function rows(months, debts, cfg, g) {
-  const b = g === 'bn', R = {}, n100 = v => 'n:' + Math.round(v * 100), txt = s => 't:' + String(s || '').replace(/^=/, '＝').replace(/\0/g, '');
-  const cn = id => { const o = (cfg.cats || {})[id]; return o && o.n || (b ? 'খাত নেই' : 'No category') };
+function rows(months, debts, cfg) {
+  const R = {}, n100 = v => 'n:' + Math.round(v * 100), txt = s => 't:' + String(s || '').replace(/^=/, '＝').replace(/\0/g, '');
+  const cn = id => { const o = (cfg.cats || {})[id]; return o && o.n || 'No category' };
   for (const m in months) {
     let i = 0, x = 0, n = 0;
     for (const id in months[m]) {
       const e = months[m][id]; if (!e) continue; n++; if (e.k === 'in') i += e.a; else x += e.a;
-      R['1|t-' + id] = ['d:' + e.d, txt(e.k === 'in' ? (b ? 'আয়' : 'Income') : (b ? 'খরচ' : 'Expense')), txt(cn(e.c)), e.k === 'in' ? n100(e.a) : 'n:', e.k === 'ex' ? n100(e.a) : 'n:', e.u ? n100(e.u) : 'n:', e.r ? n100(e.r) : 'n:', txt(e.cl), txt(e.n)];
+      R['1|t-' + id] = ['d:' + e.d, txt(e.k === 'in' ? 'Income' : 'Expense'), txt(cn(e.c)), e.k === 'in' ? n100(e.a) : 'n:', e.k === 'ex' ? n100(e.a) : 'n:', e.u ? n100(e.u) : 'n:', e.r ? n100(e.r) : 'n:', txt(e.cl), txt(e.n)];
     }
     if (n) R['2|m-' + m] = ['d:' + m + '-01', n100(i), n100(x), n100(i - x)];
   }
-  for (const id in debts) { const d = debts[id]; if (d) R['3|d-' + id] = ['d:' + d.d, txt(d.w), txt(d.k === 'lent' ? (b ? 'আমি পাব' : 'Owes me') : (b ? 'আমি দেব' : 'I owe')), n100(d.a), n100(d.p), n100(Math.max(0, d.a - d.p)), 'd:' + (d.due || ''), txt(d.n)] }
+  for (const id in debts) { const d = debts[id]; if (d) R['3|d-' + id] = ['d:' + d.d, txt(d.w), txt(d.k === 'lent' ? 'Owes me' : 'I owe'), n100(d.a), n100(d.p), n100(Math.max(0, d.a - d.p)), 'd:' + (d.due || ''), txt(d.n)] }
   for (const c in cfg.budgets || {}) if (cfg.budgets[c]) R['4|b-' + c] = [txt(cn(c)), n100(cfg.budgets[c])];
   return R;
 }
@@ -250,27 +264,29 @@ function toNumbers(R, S, year, keepS) {
   for (const k in R) if (S.rows[k] !== JSON.stringify(R[k])) ops.push([k, 'S', R[k]]);
   for (const k in S.rows) if (!R[k]) ops.push([k, 'D', []]);
   if (!there && !ops.length) return 0;
-  if (!ops.length && there) return 0;
+  // Files made by an earlier version have Bangla headings: rename them once
+  const rename = there && S.lang === 'bn';
+  if (!ops.length && there && !rename) return 0;
   try { sh('/bin/ls', ['-d', docs]) } catch (e) { throw new Error((/No such file/.test(e.message) ? 'E_ICLOUD ' : 'E_LOOK ') + e.message) }
   try { sh('/bin/mkdir', ['-p', docs + '/My Ledgers']) } catch (e) { throw new Error('E_LOOK ' + e.message) }
   const app = sh('/bin/ls', ['/Applications']).split('\n').filter(n => /^Numbers[A-Za-z ]*\.app$/.test(n)).sort()[0];
   if (!app) throw new Error('E_APP');
-  const H = HEAD(S.lang), head = ['4']; for (const n in H) head.push(n, String(H[n].length), ...H[n]);
+  const H = HEAD, head = ['4']; for (const n in H) head.push(n, String(H[n].length), ...H[n]);
   for (let i = 0; i === 0 || i < ops.length; i += 40) {
     const part = ops.slice(i, i + 40), a = [];
     for (const [k, o, v] of part) a.push(k.split('|')[0], o, k.slice(2), ...v);
-    sh('/usr/bin/osascript', ['-e', SCRIPT('/Applications/' + app), file, there || i ? 'sync' : 'create', ...head, ...a]);
+    sh('/usr/bin/osascript', ['-e', SCRIPT('/Applications/' + app), file, rename && !i ? 'rename' : there || i ? 'sync' : 'create', ...head, ...a]);
     for (const [k, o, v] of part) if (o === 'S') S.rows[k] = JSON.stringify(v); else delete S.rows[k];
-    keepS();
+    S.lang = 'en'; keepS();
   }
   return ops.length;
 }
-const SAY = m => /-1743/.test(m) ? 'Mac: System Settings › Privacy & Security › Automation থেকে osascript-কে Numbers-এর অনুমতি দিন।'
-  : /E_LOOK/.test(m) ? 'Mac ফাইলের ফোল্ডার দেখতে দিচ্ছে না। Privacy & Security › Files & Folders দেখুন।'
-  : /E_APP/.test(m) ? 'Applications ফোল্ডারে Numbers নেই।'
-  : /E_ICLOUD/.test(m) ? 'iCloud Drive-এ Numbers-এর ফোল্ডার নেই। iCloud Drive চালু করুন।'
-  : /E_OPEN/.test(m) ? 'Numbers ফাইলটি খোলা যাচ্ছে না।'
-  : /E_HEADER/.test(m) ? 'Numbers ফাইলে একটি কলামের নাম বদলে গেছে। আগের নাম ফিরিয়ে দিন।' : 'Numbers-এ সমস্যা হয়েছে: ' + m.slice(0, 200);
+const SAY = m => /-1743/.test(m) ? 'On your Mac, open System Settings › Privacy & Security › Automation and allow osascript to control Numbers.'
+  : /E_LOOK/.test(m) ? 'Your Mac blocks access to the Numbers folder. Check Privacy & Security › Files & Folders.'
+  : /E_APP/.test(m) ? 'Numbers is not in the Applications folder.'
+  : /E_ICLOUD/.test(m) ? 'There is no Numbers folder in iCloud Drive. Turn on iCloud Drive and open Numbers once.'
+  : /E_OPEN/.test(m) ? 'The Numbers file could not be opened.'
+  : /E_HEADER/.test(m) ? 'A column heading was changed in the Numbers file. Change it back.' : 'Something went wrong in Numbers: ' + m.slice(0, 200);
 function main(argv) {
   const cfg = JSON.parse(read(DIR + '/config.json'));
   if (argv[0] === 'login') { login(cfg); return 'OK' }
@@ -282,7 +298,7 @@ function main(argv) {
   let S; try { S = JSON.parse(read(STATE) || 'null') } catch (e) { S = null }
   S = S || {};
   // Nothing new since the last good run. After an error, try again every ten minutes.
-  if (was.at && was.seen === seen && (!was.err || Date.now() - was.at < 600000)) return 'nothing new';
+  if (!Object.keys(S).some(y => S[y].lang === 'bn') && was.at && was.seen === seen && (!was.err || Date.now() - was.at < 600000)) return 'nothing new';
   let err = '', n = 0;
   try {
     const M = all('months'), months = {}; for (const m in M) months[m] = M[m].e || {};
@@ -290,8 +306,8 @@ function main(argv) {
     const cfg = book.settings || {}, debts = (book.debts || {}).e || {}, now = String(new Date().getFullYear()), pickY = (o, f) => { const r = {}; for (const k in o) if (f(k, o[k])) r[k] = o[k]; return r };
     const years = Object.keys(S).concat(Object.keys(months).filter(m => Object.keys(months[m]).some(k => months[m][k])).map(m => m.slice(0, 4)), Object.keys(debts).filter(k => debts[k]).map(k => debts[k].d.slice(0, 4)));
     for (const y of years.filter((y, i) => years.indexOf(y) === i).sort()) {
-      const T = S[y] = S[y] || { lang: cfg.lang === 'en' ? 'en' : 'bn', rows: {} };
-      const R = rows(pickY(months, m => m.slice(0, 4) === y), pickY(debts, (k, d) => d && d.d.slice(0, 4) === y), cfg, T.lang);
+      const T = S[y] = S[y] || { lang: 'en', rows: {} };
+      const R = rows(pickY(months, m => m.slice(0, 4) === y), pickY(debts, (k, d) => d && d.d.slice(0, 4) === y), cfg);
       // Limits belong to the current year. An older file keeps the limits it had.
       if (y !== now) { for (const k in R) if (k[0] === '4') delete R[k]; for (const k in T.rows) if (k[0] === '4') R[k] = JSON.parse(T.rows[k]) }
       n += toNumbers(R, T, y, () => save(STATE, JSON.stringify(S)));

@@ -1,4 +1,4 @@
-// Firebase web config. এগুলো গোপন নয়। আপনার ডাটা পাহারা দেয় Firestore rules আর আপনার পাসওয়ার্ড।
+// Firebase web config. These values are not secret: the Firestore rules and your password protect the data.
 window.FIREBASE_CONFIG = {
   apiKey: "AIzaSyDolRsbwMdLKs_Hj7iVWjtJfEV22ubf7fA",
   authDomain: "my-ledger-c874d.firebaseapp.com",
