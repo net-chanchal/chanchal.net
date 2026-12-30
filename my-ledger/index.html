@@ -11,16 +11,16 @@
 /* iOS look: grouped background, inset rounded lists, system colours, a floating tab bar */
 :root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--soft:light-dark(#6c6c72,#a0a0a8);--line:light-dark(#3c3c4333,#54545899);--fill:light-dark(#7676801f,#7676803d);--thumb:light-dark(#fff,#636366);--tint:light-dark(#b4232d,#ff6961);--in:light-dark(#1b7f37,#30d158);--glass:light-dark(#ffffffc7,#2c2c2ec7)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+html{background:var(--bg)}html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Kohinoor Bangla","Bangla Sangam MN","Noto Sans Bengali",system-ui,sans-serif;-webkit-text-size-adjust:100%}
 h1,h2,p{margin:0}button,input,select{font:inherit;color:inherit;letter-spacing:inherit}button{border:0;background:none;padding:0;cursor:pointer}
 button:disabled{opacity:.4}:focus-visible{outline:3px solid var(--tint);outline-offset:2px}[hidden]{display:none!important}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}.soft{color:var(--soft);font-size:15px}.plus{color:var(--in)}.bad{color:var(--tint)}
 /* The page itself never scrolls; only #scroll does. That keeps the tab bar in place in an installed app. */
-#app{position:fixed;inset:0}#scroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 112px)}
+#app{position:fixed;inset:0;background:var(--bg)}#scroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 112px)}
 .wrap{max-width:1040px;margin:auto}
 h1{font-size:34px;line-height:1.2;font-weight:700}
-.month{display:flex;align-items:center;gap:4px;margin:4px 0 12px;color:var(--tint)}.month b{font-weight:600;min-width:8.2em;text-align:center;color:var(--ink)}.month button{width:44px;height:44px;display:grid;place-items:center;border-radius:22px;background:var(--card)}
+.back{display:flex;align-items:center;min-height:44px;color:var(--tint);margin-left:-6px}.month{display:flex;align-items:center;gap:4px;margin:4px 0 12px;color:var(--tint)}.month b{font-weight:600;min-width:8.2em;text-align:center;color:var(--ink)}.month button{width:44px;height:44px;display:grid;place-items:center;border-radius:22px;background:var(--card)}
 .card,.grp{background:var(--card);border-radius:22px;overflow:hidden}.card{padding:18px 20px}
 #sum strong{display:block;font-size:42px;line-height:1.15;font-weight:700}#sum div{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;padding-top:14px;border-top:.5px solid var(--line)}#sum b{display:block;font-size:20px;font-weight:600}
 .two{display:grid;gap:0 28px;grid-template-columns:minmax(0,1fr)}@media(min-width:860px){.two{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
@@ -41,10 +41,11 @@ input,select{border:0;background:none;outline-offset:0}.row input,.row select{fl
 #dock{position:absolute;inset:auto 0 calc(max(env(safe-area-inset-bottom),14px) - 2px);display:flex;gap:8px;justify-content:center;padding:0 12px;pointer-events:none;z-index:5}
 #dock>*{pointer-events:auto;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 6px 28px #0000002e,inset 0 0 0 .5px var(--line)}
 #dock nav{display:flex;flex:1;max-width:430px;border-radius:33px;padding:4px}#dock nav button{flex:1;min-height:56px;border-radius:29px;font-size:11px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;white-space:nowrap}#dock nav [aria-current]{background:var(--fill);color:var(--tint);font-weight:600}
-#dock .add{width:64px;height:64px;border-radius:32px;background:var(--tint);color:light-dark(#fff,#000);flex:none;display:grid;place-items:center}
+#dock nav .add{flex:none;width:58px;min-height:58px;height:58px;margin:-1px 5px;border-radius:29px;background:var(--tint);color:light-dark(#fff,#000)}#dock nav .add svg{width:28px;height:28px;stroke-width:2.4}
 svg.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 /* sheet */
-dialog{border:0;padding:0;color:var(--ink);background:var(--bg);width:min(520px,100%);max-width:none;max-height:calc(100dvh - env(safe-area-inset-top) - 16px);border-radius:30px;overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:#0006}
+dialog{border:0;padding:0;color:var(--ink);background:var(--bg);width:min(520px,100%);max-width:none;max-height:calc(100dvh - env(safe-area-inset-top) - 16px);border-radius:30px;overflow:auto;overscroll-behavior:contain}/* No dark backdrop: iOS copies its colour into the status bar and can leave it there. The page behind fades instead. */
+dialog::backdrop{background:transparent}dialog{box-shadow:0 0 0 .5px var(--line),0 -8px 60px #0005}#scroll,#dock{transition:opacity .2s}#app:has(~dialog[open])>:is(#scroll,#dock){opacity:.28}
 @media(max-width:620px){dialog{margin:auto 0 0;width:100%;border-radius:30px 30px 0 0}dialog[open]{animation:up .28s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{transform:translateY(100%)}}}
 #f{padding:14px 16px calc(env(safe-area-inset-bottom) + 22px)}.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:44px}.top b{font-weight:600}.top button{min-height:44px;color:var(--tint)}.top button:first-child{justify-self:start}.top button:last-child{justify-self:end;font-weight:600}
 #f .grp{margin-top:16px}.row input.sw{flex:none;width:52px;height:32px;min-height:0;border-radius:16px;background:var(--fill);position:relative;cursor:pointer;transition:background .2s}.sw::after{content:"";position:absolute;inset:3px auto 3px 3px;width:26px;border-radius:13px;background:#fff;box-shadow:0 1px 4px #0004;transition:transform .2s}.sw:checked{background:light-dark(#34c759,#30d158)!important}.sw:checked::after{transform:translateX(20px)}#amt{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:20px;font-size:46px;font-weight:700}#amt input{width:6.4ch;font-size:46px;font-weight:700;border-radius:14px}
@@ -56,7 +57,7 @@ body.out .in{display:none!important}
 <div id="scroll"><div class="wrap">
 <section id="login" hidden><h1 data-en="My ledger">আমার হিসাব</h1><p class="soft" id="lmsg" role="alert"></p><form id="lf"><div class="grp"><div class="row"><label for="lmail" data-en="Email">ইমেইল</label><input id="lmail" type="email" autocomplete="username" required></div><div class="row"><label for="lpass" data-en="Password">পাসওয়ার্ড</label><input id="lpass" type="password" autocomplete="current-password" required></div></div><button class="main" id="lgo" data-en="Sign in">সাইন ইন</button></form></section>
 <main class="in">
-<h1 id="title"></h1>
+<button class="back" id="back" data-v="set"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span data-en="Settings">সেটিংস</span></button><h1 id="title"></h1>
 <div class="month" id="month"><button id="prev" aria-label="Previous month"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="mname"></b><button id="next" aria-label="Next month"><svg class="ic" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
 <p id="note" role="status" data-en="Loading your ledger…">আপনার হিসাব খুলছে…</p>
 <section id="v-home" class="two"><div><div class="card" id="sum"><span class="soft" data-en="Left this month">এ মাসে হাতে আছে</span><strong class="num" id="b0">…</strong><div><p><span class="soft" data-en="Income">আয়</span><b class="num plus" id="b1">…</b></p><p><span class="soft" data-en="Spent">খরচ</span><b class="num" id="b2">…</b></p></div></div>
@@ -72,7 +73,7 @@ body.out .in{display:none!important}
 <h2 data-en="General">সাধারণ</h2><div class="grp"><button class="row" id="lang"><span data-en="Language">ভাষা</span><span class="soft" id="langN"></span></button><button class="row act" id="csv" data-en="Save as CSV">CSV সেভ করুন</button><button class="row act" id="exp" data-en="Save full backup">পুরো ব্যাকআপ সেভ করুন</button><button class="row act" id="imp" data-en="Restore from backup">ব্যাকআপ থেকে আনুন</button><button class="row bad" id="out" data-en="Sign out">সাইন আউট</button></div><input id="file" type="file" accept=".json,application/json" hidden>
 </div><div><h2 data-en="Income categories">আয়ের খাত</h2><div class="grp" id="own-in"></div><h2 data-en="Expense categories">খরচের খাত</h2><div class="grp" id="own-ex"></div><p class="foot" data-en="Tap a category to rename or delete it. Old entries keep the name.">নাম বদলাতে বা মুছতে খাতের ওপর চাপ দিন। খাত মুছলেও পুরোনো এন্ট্রিতে নামটি থাকে।</p></div></div></section>
 </main></div></div>
-<div id="dock" class="in"><nav></nav><button class="add" id="add" aria-label="New entry"><svg class="ic" viewBox="0 0 24 24" style="width:28px;height:28px;stroke-width:2.4"><path d="M12 5v14M5 12h14"/></svg></button></div>
+<div id="dock" class="in"><nav></nav></div>
 <div id="toast" role="status" hidden></div></div>
 <dialog id="dlg" aria-labelledby="dh"><form id="f" novalidate><div class="top"><button type="button" id="cancel" data-en="Cancel">বাতিল</button><b id="dh"></b><button id="save" data-en="Save">সেভ</button></div><div id="body"></div><p id="ferr" class="bad foot" role="alert"></p><div class="grp" id="del"><button type="button" class="row act c" data-en="Delete">মুছে ফেলুন</button></div></form></dialog>
 <script src="config.js"></script>
@@ -97,13 +98,13 @@ const free=id=>!!cfg.cats?.[id]?.f;
 const cats=k=>allCats().filter(c=>!c.x&&(!k||c.t===k)),cn=id=>{const c=allCats().find(c=>c.id===id);return c?c.n:L('খাত নেই','No category')};
 const entries=m=>Object.entries(months[m]||{}).filter(x=>x[1]).map(([id,e])=>({id,...e})),all=()=>Object.keys(months).flatMap(entries);
 const sum=(a,k)=>Math.round(a.filter(e=>e.k===k).reduce((s,e)=>s+e.a,0)*100)/100,loans=()=>Object.entries(debts).filter(x=>x[1]).map(([id,e])=>({id,...e}));
-const VIEWS=[['home','হিসাব','Ledger','<path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/>'],['budget','বাজেট','Budget','<path d="M12 3a9 9 0 1 0 9 9h-9zM16 3.5A9 9 0 0 1 20.500 8H16z"/>'],['debt','ধার-দেনা','Debts','<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>'],['client','ক্লায়েন্ট','Clients','<path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/>'],['set','সেটিংস','Settings','<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>']];
+const VIEWS=[['home','হিসাব','Ledger','<path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/>'],['budget','বাজেট','Budget','<path d="M12 3a9 9 0 1 0 9 9h-9zM16 3.5A9 9 0 0 1 20.500 8H16z"/>'],['debt','ধার-দেনা','Debts','<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>'],['client','ক্লায়েন্ট','Clients'],['set','সেটিংস','Settings','<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>']];
 const empty=s=>`<p class="empty">${s}</p>`,bar=(n,v,w,c='')=>`<div class="bar ${c}"><p><span>${n}</span><b class="num">${v}</b></p><i><u style="width:${Math.max(0,Math.min(100,w*100))}%"></u></i></div>`;
 
 function render(){
  document.documentElement.lang=lang;document.querySelectorAll('[data-en]').forEach(e=>{e.dataset.bn??=e.textContent;e.textContent=e.dataset[lang]});
- const V=VIEWS.find(v=>v[0]===view);$('title').textContent=view==='home'?L('আমার হিসাব','My ledger'):L(V[1],V[2]);$('month').hidden=view==='debt'||view==='set';
- document.querySelector('#dock nav').innerHTML=VIEWS.map(v=>`<button data-v="${v[0]}" ${v[0]===view?'aria-current="page"':''}><svg class="ic" viewBox="0 0 24 24">${v[3]}</svg>${L(v[1],v[2])}</button>`).join('');
+ const V=VIEWS.find(v=>v[0]===view);$('title').textContent=view==='home'?L('আমার হিসাব','My ledger'):L(V[1],V[2]);$('month').hidden=view==='debt'||view==='set';$('back').hidden=view!=='client';
+ document.querySelector('#dock nav').innerHTML=VIEWS.filter(v=>v[3]).map((v,i)=>(i===2?`<button class="add" id="add" aria-label="${L('নতুন এন্ট্রি','New entry')}"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>`:'')+`<button data-v="${v[0]}" ${v[0]===view||v[0]==='set'&&view==='client'?'aria-current="page"':''}><svg class="ic" viewBox="0 0 24 24">${v[3]}</svg>${L(v[1],v[2])}</button>`).join('');
  VIEWS.forEach(v=>$('v-'+v[0]).hidden=v[0]!==view);$('q').placeholder=L('খুঁজুন','Search');$('langN').textContent=L('বাংলা','English');
  const E=entries(month),I=sum(E,'in'),X=sum(E,'ex'),ok=ready[0];
  $('mname').textContent=mname(month);$('b0').textContent=ok?tk(I-X):'…';$('b1').textContent=ok?tk(I):'…';$('b2').textContent=ok?tk(X):'…';
@@ -124,7 +125,7 @@ function render(){
 }
 function settings(){
  const f=document.activeElement,typing=i=>$(i).contains(f)&&f.tagName==='INPUT';
- if(!typing('clis'))$('clis').innerHTML=(cfg.clients||[]).map((n,i)=>`<div class="row"><span>${esc(n)}</span><button class="sign" data-rc="${i}" aria-label="${L('সরান','Remove')} ${esc(n)}">−</button></div>`).join('')+`<div class="row"><input class="l" id="newcl" maxlength="60" placeholder="${L('নতুন ক্লায়েন্টের নাম','New client name')}" aria-label="${L('নতুন ক্লায়েন্টের নাম','New client name')}"><button class="sign" data-ac="1" aria-label="${L('যোগ করুন','Add')}">+</button></div>`;
+ if(!typing('clis'))$('clis').innerHTML=`<button class="row" data-v="client"><span>${L('কে কত দিয়েছে','Income by client')}</span><small>›</small></button>`+(cfg.clients||[]).map((n,i)=>`<div class="row"><span>${esc(n)}</span><button class="sign" data-rc="${i}" aria-label="${L('সরান','Remove')} ${esc(n)}">−</button></div>`).join('')+`<div class="row"><input class="l" id="newcl" maxlength="60" placeholder="${L('নতুন ক্লায়েন্টের নাম','New client name')}" aria-label="${L('নতুন ক্লায়েন্টের নাম','New client name')}"><button class="sign" data-ac="1" aria-label="${L('যোগ করুন','Add')}">+</button></div>`;
  for(const t of['in','ex'])$('own-'+t).innerHTML=cats(t).map(c=>`<button class="row" data-ec="${esc(c.id)}"><span>${esc(c.n)}</span><small>${c.f?L('ক্লায়েন্ট ও ডলার','Client and dollars')+' ':''}›</small></button>`).join('')+`<button class="row act" data-nc="${t}">${L('নতুন খাত যোগ করুন','Add a category')}</button>`;
  const w=nsync.at&&new Intl.DateTimeFormat(loc(),{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}).format(new Date(nsync.at)),wait=touch>(nsync.seen||0);
  $('numb').innerHTML=!nsync.at&&!nsync.err?`<div class="row"><span>${L('এখনো চালু হয়নি','Not set up yet')}</span></div>`:`<div class="row"><span>${nsync.err?L('লেখা যাচ্ছে না','Can’t write'):wait?L('Mac-এর অপেক্ষায়','Waiting for your Mac'):L('সব লেখা হয়েছে','Up to date')}</span><span class="soft">${w?esc(w):''}</span></div>`;
@@ -203,14 +204,13 @@ let tt;function toast(s,undo){const t=$('toast');t.textContent=s;if(undo){const 
 
 // ---- page events
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;
- if(s.v){view=s.v;render();$('scroll').scrollTop=0}else if(s.e)openE({id:s.e,...months[s.m][s.e]});else if(s.d)openD({id:s.d,...debts[s.d]});else if(s.new)openD();
+ if(b.id==='add')view==='debt'?openD():openE();else if(s.v){view=s.v;render();$('scroll').scrollTop=0}else if(s.e)openE({id:s.e,...months[s.m][s.e]});else if(s.d)openD({id:s.d,...debts[s.d]});else if(s.new)openD();
  else if(s.o){mode=s.o;store.set('mode',mode);render();write('book/settings',{mode}).catch(()=>{})}else if(s.n!==undefined){const [c,...n]=s.n.split('|');openE({k:s.k,c,cl:n.join('|')})}
  else if(s.ec)openC('',s.ec);else if(s.nc)openC(s.nc);
  else if(s.rc!==undefined)save('book/settings',{clients:cfg.clients.filter((_,i)=>i!==+s.rc)});
  else if(s.ac)addClient()});
 const addClient=()=>{const n=$('newcl').value.trim();if(!n)return $('newcl').focus();if((cfg.clients||[]).includes(n))return toast(L('এই নাম আগে থেকেই আছে','Already in the list'));$('newcl').blur();save('book/settings',{clients:[...(cfg.clients||[]),n]})};
 $('v-set').addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='newcl')addClient()});
-$('add').onclick=()=>view==='debt'?openD():openE();
 $('prev').onclick=()=>{month=shift(month,-1);render()};$('next').onclick=()=>{month=shift(month,1);render()};
 $('lang').onclick=()=>{lang=L('en','bn');store.set('lang',lang);render();write('book/settings',{lang}).catch(()=>{})};$('q').oninput=$('fc').onchange=list;
 $('buds').addEventListener('change',e=>{const k=e.target.dataset.b,v=e.target.value.trim(),n=v?val(v):0;if(!k)return;if(Number.isNaN(n))return toast(L('সংখ্যা লিখুন','Enter a number'));save('book/settings',{budgets:{[k]:n}})});
