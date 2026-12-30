@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<title>আমার হিসাব</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#000" media="(prefers-color-scheme:dark)">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="আমার হিসাব">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-512.png"><link rel="apple-touch-icon" href="icon-180.png">
+<style>
+/* iOS look: grouped background, inset rounded lists, system colours, a floating tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--soft:light-dark(#6c6c72,#a0a0a8);--line:light-dark(#3c3c4333,#54545899);--fill:light-dark(#7676801f,#7676803d);--thumb:light-dark(#fff,#636366);--tint:light-dark(#b4232d,#ff6961);--in:light-dark(#1b7f37,#30d158);--glass:light-dark(#ffffffc7,#2c2c2ec7)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Kohinoor Bangla","Bangla Sangam MN","Noto Sans Bengali",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,p{margin:0}button,input,select{font:inherit;color:inherit;letter-spacing:inherit}button{border:0;background:none;padding:0;cursor:pointer}
+button:disabled{opacity:.4}:focus-visible{outline:3px solid var(--tint);outline-offset:2px}[hidden]{display:none!important}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}.soft{color:var(--soft);font-size:15px}.plus{color:var(--in)}.bad{color:var(--tint)}
+/* The page itself never scrolls; only #scroll does. That keeps the tab bar in place in an installed app. */
+#app{position:fixed;inset:0}#scroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 112px)}
+.wrap{max-width:1040px;margin:auto}
+h1{font-size:34px;line-height:1.2;font-weight:700}
+.month{display:flex;align-items:center;gap:4px;margin:4px 0 12px;color:var(--tint)}.month b{font-weight:600;min-width:8.2em;text-align:center;color:var(--ink)}.month button{width:44px;height:44px;display:grid;place-items:center;border-radius:22px;background:var(--card)}
+.card,.grp{background:var(--card);border-radius:22px;overflow:hidden}.card{padding:18px 20px}
+#sum strong{display:block;font-size:42px;line-height:1.15;font-weight:700}#sum div{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;padding-top:14px;border-top:.5px solid var(--line)}#sum b{display:block;font-size:20px;font-weight:600}
+.two{display:grid;gap:0 28px;grid-template-columns:minmax(0,1fr)}@media(min-width:860px){.two{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+h2{font-size:20px;font-weight:600;margin:26px 4px 8px}.foot{padding:7px 18px 0;color:var(--soft);font-size:14px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--fill);border-radius:20px;padding:3px;margin-top:18px}.seg button{min-height:38px;border-radius:17px;font-size:15px;font-weight:500}.seg [aria-pressed=true]{background:var(--thumb);box-shadow:0 1px 5px #0002;font-weight:600}
+.row,summary{display:flex;width:100%;min-height:50px;gap:12px;align-items:center;justify-content:space-between;padding:10px 18px;text-align:start;position:relative;list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
+.row:focus-visible,summary:focus-visible{outline-offset:-3px}
+.grp>*+*::before,.grp details>.row::before{content:"";position:absolute;top:0;inset-inline:18px 0;border-top:.5px solid var(--line)}.grp>*{position:relative}.grp details>.row{padding-inline-start:34px}.grp details>.row::before{inset-inline-start:34px}
+.row small,summary small{color:var(--soft);font-size:14px;overflow-wrap:anywhere}.row b{font-weight:400;display:block}.tot{font-weight:600;cursor:auto}.act{color:var(--tint)}.act.c{justify-content:center}
+.sign{width:26px;height:26px;border-radius:13px;background:var(--fill);color:var(--tint);display:grid;place-items:center;flex:none;font-size:20px;line-height:1}
+input,select{border:0;background:none;outline-offset:0}.row input,.row select{flex:1;text-align:end;min-height:30px;width:100%;padding:0;appearance:none;-webkit-appearance:none}.row input.l{text-align:start}.row label{flex:none}.row input:focus-visible,.row select:focus-visible,#amt input:focus-visible,.find>:focus-visible{outline:none}.row:has(input:focus-visible,select:focus-visible),#amt input:focus-visible{background:var(--fill)}
+.find{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:8px;margin-top:12px}.find>*{height:44px;border-radius:22px;background:var(--fill);padding:0 16px}
+.bar{padding:12px 18px}.bar p{display:flex;justify-content:space-between;gap:8px}.bar b{font-weight:600}.bar i{display:block;height:8px;border-radius:4px;background:var(--fill);margin-top:7px;overflow:hidden}.bar u{display:block;height:100%;border-radius:4px;background:var(--tint)}.bar.g u{background:var(--in)}
+.empty{padding:22px 18px;color:var(--soft)}.leg{display:flex;gap:10px;align-items:center;padding:6px 0}.leg i{width:12px;height:12px;border-radius:6px;flex:none}.leg span{flex:1}
+#donut{width:100%;max-width:250px;display:block;margin:4px auto 12px}#donut text{fill:#fff;font-size:13px;font-weight:600;text-anchor:middle;dominant-baseline:central}
+#note{margin-bottom:12px;padding:12px 18px;border-radius:18px;background:var(--card)}
+/* floating bar */
+#dock{position:absolute;inset:auto 0 calc(max(env(safe-area-inset-bottom),14px) - 2px);display:flex;gap:8px;justify-content:center;padding:0 12px;pointer-events:none;z-index:5}
+#dock>*{pointer-events:auto;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 6px 28px #0000002e,inset 0 0 0 .5px var(--line)}
+#dock nav{display:flex;flex:1;max-width:430px;border-radius:33px;padding:4px}#dock nav button{flex:1;min-height:56px;border-radius:29px;font-size:11px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;white-space:nowrap}#dock nav [aria-current]{background:var(--fill);color:var(--tint);font-weight:600}
+#dock .add{width:64px;height:64px;border-radius:32px;background:var(--tint);color:light-dark(#fff,#000);flex:none;display:grid;place-items:center}
+svg.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* sheet */
+dialog{border:0;padding:0;color:var(--ink);background:var(--bg);width:min(520px,100%);max-width:none;max-height:calc(100dvh - env(safe-area-inset-top) - 16px);border-radius:30px;overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:#0006}
+@media(max-width:620px){dialog{margin:auto 0 0;width:100%;border-radius:30px 30px 0 0}dialog[open]{animation:up .28s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{transform:translateY(100%)}}}
+#f{padding:14px 16px calc(env(safe-area-inset-bottom) + 22px)}.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:44px}.top b{font-weight:600}.top button{min-height:44px;color:var(--tint)}.top button:first-child{justify-self:start}.top button:last-child{justify-self:end;font-weight:600}
+#f .grp{margin-top:16px}.row input.sw{flex:none;width:52px;height:32px;min-height:0;border-radius:16px;background:var(--fill);position:relative;cursor:pointer;transition:background .2s}.sw::after{content:"";position:absolute;inset:3px auto 3px 3px;width:26px;border-radius:13px;background:#fff;box-shadow:0 1px 4px #0004;transition:transform .2s}.sw:checked{background:light-dark(#34c759,#30d158)!important}.sw:checked::after{transform:translateX(20px)}#amt{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:20px;font-size:46px;font-weight:700}#amt input{width:6.4ch;font-size:46px;font-weight:700;border-radius:14px}
+#toast{position:absolute;inset:auto 16px calc(env(safe-area-inset-bottom) + 100px);margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border-radius:22px;padding:10px 20px;z-index:9;display:flex;gap:16px;font-size:15px}#toast button{font-weight:600;text-decoration:underline}
+#login{max-width:420px;margin:auto;padding:12vh 0 0}#login h1{margin-bottom:6px}#login .grp{margin-top:22px}.main{width:100%;min-height:52px;border-radius:26px;background:var(--tint);color:light-dark(#fff,#000);font-weight:600;margin-top:18px}
+body.out .in{display:none!important}
+@media(prefers-reduced-motion:reduce){*,::backdrop{animation:none!important;transition:none!important}}
+</style></head><body><div id="app">
+<div id="scroll"><div class="wrap">
+<section id="login" hidden><h1 data-en="My ledger">আমার হিসাব</h1><p class="soft" id="lmsg" role="alert"></p><form id="lf"><div class="grp"><div class="row"><label for="lmail" data-en="Email">ইমেইল</label><input id="lmail" type="email" autocomplete="username" required></div><div class="row"><label for="lpass" data-en="Password">পাসওয়ার্ড</label><input id="lpass" type="password" autocomplete="current-password" required></div></div><button class="main" id="lgo" data-en="Sign in">সাইন ইন</button></form></section>
+<main class="in">
+<h1 id="title"></h1>
+<div class="month" id="month"><button id="prev" aria-label="Previous month"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="mname"></b><button id="next" aria-label="Next month"><svg class="ic" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<p id="note" role="status" data-en="Loading your ledger…">আপনার হিসাব খুলছে…</p>
+<section id="v-home" class="two"><div><div class="card" id="sum"><span class="soft" data-en="Left this month">এ মাসে হাতে আছে</span><strong class="num" id="b0">…</strong><div><p><span class="soft" data-en="Income">আয়</span><b class="num plus" id="b1">…</b></p><p><span class="soft" data-en="Spent">খরচ</span><b class="num" id="b2">…</b></p></div></div>
+<div class="seg" id="mode"><button data-o="cat" data-en="By category">খাত অনুযায়ী</button><button data-o="day" data-en="By date">তারিখ অনুযায়ী</button></div>
+<div id="sheet"></div><div class="find"><input id="q" type="search" aria-label="Search"><select id="fc" aria-label="Category"></select></div><div id="list"></div></div>
+<div><h2 data-en="Where it went">কোথায় খরচ হলো</h2><div class="card" id="cats"></div><h2 data-en="Last 6 months">গত ৬ মাস</h2><div class="grp" id="six"></div></div></section>
+<section id="v-budget" hidden><div class="grp" id="buds" style="margin-top:8px"></div><p class="foot" data-en="Type a monthly limit for each category. Leave it empty for no limit.">প্রতিটি খাতে মাসের সর্বোচ্চ খরচ লিখুন। সীমা না চাইলে খালি রাখুন।</p></section>
+<section id="v-debt" hidden><div class="grp" id="debtSum" style="margin-top:12px"></div><h2 data-en="Everyone">সবাই</h2><div class="grp" id="debts"></div><p class="foot" data-en="Loans and debts are not counted in monthly income or spending.">ধার-দেনা মাসের আয়-খরচে যোগ হয় না।</p></section>
+<section id="v-client" hidden><h2 id="cliH"></h2><div class="grp" id="clients"></div></section>
+<section id="v-set" hidden><div class="two"><div>
+<h2>Apple Numbers</h2><div class="grp" id="numb"></div><p class="foot" id="numbF"></p>
+<h2 data-en="Clients">ক্লায়েন্ট</h2><div class="grp" id="clis"></div><p class="foot" data-en="Suggested when you log income in a category with “Client and dollars” on, and listed under Money in. Removing one keeps its old entries.">যে আয়ের খাতে “ক্লায়েন্ট ও ডলার” চালু, সেখানে এই নামগুলো আসে। নাম সরালে পুরোনো এন্ট্রি থেকে যায়।</p>
+<h2 data-en="General">সাধারণ</h2><div class="grp"><button class="row" id="lang"><span data-en="Language">ভাষা</span><span class="soft" id="langN"></span></button><button class="row act" id="csv" data-en="Save as CSV">CSV সেভ করুন</button><button class="row act" id="exp" data-en="Save full backup">পুরো ব্যাকআপ সেভ করুন</button><button class="row act" id="imp" data-en="Restore from backup">ব্যাকআপ থেকে আনুন</button><button class="row bad" id="out" data-en="Sign out">সাইন আউট</button></div><input id="file" type="file" accept=".json,application/json" hidden>
+</div><div><h2 data-en="Income categories">আয়ের খাত</h2><div class="grp" id="own-in"></div><h2 data-en="Expense categories">খরচের খাত</h2><div class="grp" id="own-ex"></div><p class="foot" data-en="Tap a category to rename or delete it. Old entries keep the name.">নাম বদলাতে বা মুছতে খাতের ওপর চাপ দিন। খাত মুছলেও পুরোনো এন্ট্রিতে নামটি থাকে।</p></div></div></section>
+</main></div></div>
+<div id="dock" class="in"><nav></nav><button class="add" id="add" aria-label="New entry"><svg class="ic" viewBox="0 0 24 24" style="width:28px;height:28px;stroke-width:2.4"><path d="M12 5v14M5 12h14"/></svg></button></div>
+<div id="toast" role="status" hidden></div></div>
+<dialog id="dlg" aria-labelledby="dh"><form id="f" novalidate><div class="top"><button type="button" id="cancel" data-en="Cancel">বাতিল</button><b id="dh"></b><button id="save" data-en="Save">সেভ</button></div><div id="body"></div><p id="ferr" class="bad foot" role="alert"></p><div class="grp" id="del"><button type="button" class="row act c" data-en="Delete">মুছে ফেলুন</button></div></form></dialog>
+<script src="config.js"></script>
+<script type="module">
+import {connect} from './cloud.js';
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const store={get(k){try{return localStorage.getItem('ledger-'+k)}catch{return null}},set(k,v){try{localStorage.setItem('ledger-'+k,v)}catch{}}};
+let lang=store.get('lang')||'bn',view='home',mode=store.get('mode')||'cat',months={},debts={},cfg={},nsync={},touch=0,ready=[0,0],db,cloud,draft=null,busy=false;
+const L=(b,e)=>lang==='bn'?b:e,p2=n=>String(n).padStart(2,'0');
+const iso=(d=new Date())=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+let month=iso().slice(0,7);
+const shift=(m,n)=>{const [y,k]=m.split('-').map(Number);return iso(new Date(y,k-1+n,1)).slice(0,7)};
+const loc=()=>L('bn-BD','en-IN'),nf=(n,d=0)=>new Intl.NumberFormat(loc(),{maximumFractionDigits:d}).format(n);
+const tk=n=>(n<0?'−':'')+'৳'+nf(Math.abs(n),Number.isInteger(n)?0:2);
+const mname=(m,s)=>new Intl.DateTimeFormat(loc(),{month:'long',year:s?undefined:'numeric'}).format(new Date(+m.slice(0,4),+m.slice(5)-1,1));
+const dname=d=>new Intl.DateTimeFormat(loc(),{weekday:'long',day:'numeric',month:'long'}).format(new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8)));
+// Bangla digits, commas and the taka sign are all accepted
+const val=s=>{s=String(s).replace(/[০-৯]/g,c=>c.charCodeAt(0)-2534).replace(/[,৳$\s]/g,'');return /^\d+(\.\d+)?$|^\.\d+$/.test(s)?Math.round(+s*100)/100:NaN};
+// Every category is the user's own: {n name, t in|ex, f ask for client and dollars, o order, x deleted but still named on old entries}
+const allCats=()=>Object.entries(cfg.cats||{}).filter(([,c])=>c?.n).map(([id,c])=>({id,...c})).sort((a,b)=>(a.o||0)-(b.o||0));
+const free=id=>!!cfg.cats?.[id]?.f;
+const cats=k=>allCats().filter(c=>!c.x&&(!k||c.t===k)),cn=id=>{const c=allCats().find(c=>c.id===id);return c?c.n:L('খাত নেই','No category')};
+const entries=m=>Object.entries(months[m]||{}).filter(x=>x[1]).map(([id,e])=>({id,...e})),all=()=>Object.keys(months).flatMap(entries);
+const sum=(a,k)=>Math.round(a.filter(e=>e.k===k).reduce((s,e)=>s+e.a,0)*100)/100,loans=()=>Object.entries(debts).filter(x=>x[1]).map(([id,e])=>({id,...e}));
+const VIEWS=[['home','হিসাব','Ledger','<path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/>'],['budget','বাজেট','Budget','<path d="M12 3a9 9 0 1 0 9 9h-9zM16 3.5A9 9 0 0 1 20.500 8H16z"/>'],['debt','ধার-দেনা','Debts','<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>'],['client','ক্লায়েন্ট','Clients','<path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/>'],['set','সেটিংস','Settings','<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>']];
+const empty=s=>`<p class="empty">${s}</p>`,bar=(n,v,w,c='')=>`<div class="bar ${c}"><p><span>${n}</span><b class="num">${v}</b></p><i><u style="width:${Math.max(0,Math.min(100,w*100))}%"></u></i></div>`;
+
+function render(){
+ document.documentElement.lang=lang;document.querySelectorAll('[data-en]').forEach(e=>{e.dataset.bn??=e.textContent;e.textContent=e.dataset[lang]});
+ const V=VIEWS.find(v=>v[0]===view);$('title').textContent=view==='home'?L('আমার হিসাব','My ledger'):L(V[1],V[2]);$('month').hidden=view==='debt'||view==='set';
+ document.querySelector('#dock nav').innerHTML=VIEWS.map(v=>`<button data-v="${v[0]}" ${v[0]===view?'aria-current="page"':''}><svg class="ic" viewBox="0 0 24 24">${v[3]}</svg>${L(v[1],v[2])}</button>`).join('');
+ VIEWS.forEach(v=>$('v-'+v[0]).hidden=v[0]!==view);$('q').placeholder=L('খুঁজুন','Search');$('langN').textContent=L('বাংলা','English');
+ const E=entries(month),I=sum(E,'in'),X=sum(E,'ex'),ok=ready[0];
+ $('mname').textContent=mname(month);$('b0').textContent=ok?tk(I-X):'…';$('b1').textContent=ok?tk(I):'…';$('b2').textContent=ok?tk(X):'…';
+ const cur=$('fc').value;$('fc').innerHTML=`<option value="">${L('সব খাত','All categories')}</option>`+cats().map(c=>`<option value="${esc(c.id)}">${esc(c.n)}</option>`).join('');$('fc').value=cur;
+ list();sheet(E);
+ const by={};E.filter(e=>e.k==='ex').forEach(e=>by[e.c]=(by[e.c]||0)+e.a);
+ $('cats').innerHTML=donut(Object.entries(by).sort((a,b)=>b[1]-a[1]),X)||`<p class="soft">${L('এ মাসে এখনো কোনো খরচ নেই।','No spending this month yet.')}</p>`;
+ const S=[5,4,3,2,1,0].map(n=>{const m=shift(month,-n),e=entries(m);return[m,sum(e,'in'),sum(e,'ex')]}),mx=Math.max(1,...S.flatMap(s=>[s[1],s[2]]));
+ $('six').innerHTML=S.filter(s=>s[1]||s[2]).map(s=>bar(mname(s[0],1)+' '+L('আয়','income'),tk(s[1]),s[1]/mx,'g')+bar(mname(s[0],1)+' '+L('খরচ','spending'),tk(s[2]),s[2]/mx)).join('')||empty(L('এন্ট্রি জমলে এখানে তুলনা দেখা যাবে।','A comparison appears here once you have entries.'));
+ if(!$('buds').contains(document.activeElement))$('buds').innerHTML=cats('ex').map(c=>{const b=cfg.budgets?.[c.id]||0,a=by[c.id]||0;return`<div><div class="row"><label for="bg-${esc(c.id)}">${esc(c.n)}<br><small>${tk(a)} ${L('খরচ','spent')}${b?a>b?` · <span class="bad">${tk(a-b)} ${L('বেশি','over')}</span>`:` · ${tk(b-a)} ${L('বাকি','left')}`:''}</small></label><input id="bg-${esc(c.id)}" data-b="${esc(c.id)}" inputmode="decimal" placeholder="${L('সীমা নেই','No limit')}" value="${b||''}"></div>${b?`<div class="bar ${a>b?'':'g'}" style="padding-top:0"><i style="margin:0"><u style="width:${Math.min(100,a/b*100)}%"></u></i></div>`:''}</div>`}).join('')||empty(L('আগে সেটিংসে খরচের খাত যোগ করুন।','Add expense categories in Settings first.'));
+ const D=loans().sort((a,b)=>(a.a-a.p<=0)-(b.a-b.p<=0)||(a.due||'9').localeCompare(b.due||'9')),left=k=>D.filter(d=>d.k===k).reduce((s,d)=>s+Math.max(0,d.a-d.p),0),lm=Math.max(1,left('lent'),left('owe'));
+ $('debts').innerHTML=D.map(d=>`<button class="row" data-d="${esc(d.id)}"><span><b>${esc(d.w)}</b><small>${d.k==='lent'?L('আমি পাব','Owes me'):L('আমি দেব','I owe')}${d.due&&d.a>d.p?' · '+L('ফেরত','due')+' '+esc(dname(d.due)):''}${d.n?' · '+esc(d.n):''}</small></span><span class="num ${d.k==='lent'?'plus':''}">${d.a<=d.p?L('শোধ','Settled'):tk(d.a-d.p)}</span></button>`).join('')+`<button class="row act" data-new="debt">${L('নতুন ধার বা দেনা','New loan or debt')}</button>`;
+ $('debtSum').innerHTML=bar(L('আমি পাব','Owed to me'),tk(left('lent')),left('lent')/lm,'g')+bar(L('আমি দেব','I owe'),tk(left('owe')),left('owe')/lm);
+ const y=month.slice(0,4),C={};all().filter(e=>e.k==='in'&&(free(e.c)||e.cl)&&e.d.startsWith(y)).forEach(e=>{const n=e.cl||L('নাম ছাড়া','No name');(C[n]??=[0,0,0]);C[n][0]+=e.a;C[n][1]+=e.u||0;C[n][2]++});
+ const cl=Object.entries(C).sort((a,b)=>b[1][0]-a[1][0]),yn=nf(+y).replace(/,/g,'');$('cliH').textContent=L(`${yn} সালে কে কত দিয়েছে`,`Paid by each client in ${y}`);
+ $('clients').innerHTML=cl.map(([n,v])=>bar(`${esc(n)} <span class="soft">${v[1]?'$'+nf(v[1],2)+' · ':''}${nf(v[2])} ${L('টি পেমেন্ট',v[2]>1?'payments':'payment')}</span>`,tk(v[0]),v[0]/cl[0][1][0],'g')).join('')||empty(L('আয়ের খাতে “ক্লায়েন্ট ও ডলার” চালু করে এন্ট্রি দিলে ক্লায়েন্ট অনুযায়ী এখানে দেখা যাবে।','Turn on “Client and dollars” for an income category, and its entries appear here by client.'));
+ settings();
+}
+function settings(){
+ const f=document.activeElement,typing=i=>$(i).contains(f)&&f.tagName==='INPUT';
+ if(!typing('clis'))$('clis').innerHTML=(cfg.clients||[]).map((n,i)=>`<div class="row"><span>${esc(n)}</span><button class="sign" data-rc="${i}" aria-label="${L('সরান','Remove')} ${esc(n)}">−</button></div>`).join('')+`<div class="row"><input class="l" id="newcl" maxlength="60" placeholder="${L('নতুন ক্লায়েন্টের নাম','New client name')}" aria-label="${L('নতুন ক্লায়েন্টের নাম','New client name')}"><button class="sign" data-ac="1" aria-label="${L('যোগ করুন','Add')}">+</button></div>`;
+ for(const t of['in','ex'])$('own-'+t).innerHTML=cats(t).map(c=>`<button class="row" data-ec="${esc(c.id)}"><span>${esc(c.n)}</span><small>${c.f?L('ক্লায়েন্ট ও ডলার','Client and dollars')+' ':''}›</small></button>`).join('')+`<button class="row act" data-nc="${t}">${L('নতুন খাত যোগ করুন','Add a category')}</button>`;
+ const w=nsync.at&&new Intl.DateTimeFormat(loc(),{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}).format(new Date(nsync.at)),wait=touch>(nsync.seen||0);
+ $('numb').innerHTML=!nsync.at&&!nsync.err?`<div class="row"><span>${L('এখনো চালু হয়নি','Not set up yet')}</span></div>`:`<div class="row"><span>${nsync.err?L('লেখা যাচ্ছে না','Can’t write'):wait?L('Mac-এর অপেক্ষায়','Waiting for your Mac'):L('সব লেখা হয়েছে','Up to date')}</span><span class="soft">${w?esc(w):''}</span></div>`;
+ $('numbF').textContent=nsync.err||(nsync.at?L('Mac চালু থাকলে নতুন, বদলানো ও মোছা এন্ট্রি এক-দুই মিনিটে Numbers-এ যায়।','While your Mac is on, new, edited and deleted entries reach Numbers in a minute or two.'):L('Mac-এ একবার my-ledger/mac-numbers/install.sh চালান। এরপর সব এন্ট্রি নিজে থেকেই My Ledgers ফোল্ডারে বছর অনুযায়ী Numbers ফাইলে যাবে।','Run my-ledger/mac-numbers/install.sh once on your Mac. Every entry then goes by itself to one Numbers file per year, in the My Ledgers folder.'))}
+function list(){
+ const q=$('q').value.trim().toLowerCase(),c=$('fc').value;
+ const E=(q?all():entries(month)).filter(e=>(!c||e.c===c)&&(!q||[e.n,e.cl,cn(e.c),e.a].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.d.localeCompare(a.d)||b.t-a.t).slice(0,300);
+ const G=new Map();E.forEach(e=>G.set(e.d,[...(G.get(e.d)||[]),e]));
+ $('list').innerHTML=[...G].map(([d,a])=>`<h2>${esc(dname(d))}${q?' '+nf(+d.slice(0,4)).replace(/,/g,''):''}</h2><div class="grp">${a.map(e=>`<button class="row" data-e="${esc(e.id)}" data-m="${esc(e.d.slice(0,7))}"><span><b>${esc(e.cl||cn(e.c))}</b><small>${esc([e.cl&&cn(e.c),usd(e),e.n].filter(Boolean).join(' · '))}</small></span><span class="num ${e.k==='in'?'plus':''}">${e.k==='in'?'+':'−'}${tk(e.a)}</span></button>`).join('')}</div>`).join('')||empty(!ready[0]?'':q||c?L('কিছু পাওয়া যায়নি।','Nothing found.'):L('এ মাসে কোনো এন্ট্রি নেই। নিচের + চাপুন।','No entries this month. Tap + below.'))}
+const usd=e=>e.u?'$'+nf(e.u,2)+' × '+nf(e.r,2):'';
+const HUE=['#b4232d','#2f6fb5','#c77700','#1f7a3d','#7a3f98','#0f7f86','#b8407a','#6b5b52'];
+function donut(b,T){if(!b.length)return'';let P=b.map(([c,a])=>[cn(c),a]);if(P.length>8)P=[...P.slice(0,7),[L('বাকি সব','Everything else'),P.slice(7).reduce((s,p)=>s+p[1],0)]];
+ const pc=a=>nf(Math.max(1,Math.round(a/T*100)))+'%';let at=0,arcs='',lab='';
+ P.forEach(([n,a],i)=>{const f=a/T*100,g=P.length>1?.5:0;arcs+=`<circle cx="100" cy="100" r="73" fill="none" stroke="${HUE[i]}" stroke-width="46" pathLength="100" stroke-dasharray="${Math.max(.3,f-g)} 100" stroke-dashoffset="${-at}" transform="rotate(-90 100 100)"/>`;
+  if(f>=6){const r=(at+f/2)/100*2*Math.PI;lab+=`<text x="${100+73*Math.sin(r)}" y="${100-73*Math.cos(r)}">${pc(a)}</text>`}at+=f});
+ return`<svg id="donut" viewBox="0 0 200 200" role="img" aria-label="${L('খরচের ভাগ','Share of spending')}">${arcs}${lab}</svg>`+P.map(([n,a],i)=>`<div class="leg"><i style="background:${HUE[i]}"></i><span>${esc(n)} <small class="soft">${a/T<.01?'<':''}${pc(a)}</small></span><b class="num">${tk(a)}</b></div>`).join('')}
+const opened=new Set();
+const line=e=>`<button class="row" data-e="${esc(e.id)}" data-m="${esc(e.d.slice(0,7))}"><span>${esc(e.n||dname(e.d))}<br><small>${esc([e.n&&dname(e.d),usd(e)].filter(Boolean).join(' · '))}</small></span><span class="num">${tk(e.a)}</span></button>`;
+// The month as a budget sheet: one line per category, or per client for freelance income
+function sheet(E){
+ const last=entries(shift(month,-1)),key=e=>e.c+'|'+(free(e.c)?e.cl||'':''),cs=cfg.clients||[];
+ const part=k=>{const R=new Map();for(const c of cats(k)){if(c.f)for(const n of cs)R.set(c.id+'|'+n,n);if(!c.f||!cs.length)R.set(c.id+'|',c.n)}
+  for(const e of E)if(e.k===k&&!R.has(key(e)))R.set(key(e),free(e.c)&&e.cl||cn(e.c));
+  if(!R.size)return`<button class="row act" data-nc="${k}">${k==='in'?L('প্রথম আয়ের খাত যোগ করুন','Add your first income category'):L('প্রথম খরচের খাত যোগ করুন','Add your first expense category')}</button>`;return[...R].map(([q,n])=>{const a=E.filter(e=>e.k===k&&key(e)===q),was=sum(last.filter(e=>key(e)===q),k),add=`data-n="${esc(q)}" data-k="${k}"`;
+   if(!a.length)return`<button class="row" ${add}><span>${esc(n)}${was?`<br><small>${L('গত মাসে','Last month')} ${tk(was)}</small>`:''}</span><span class="sign">+</span></button>`;
+   return`<details data-q="${esc(q)}" ${opened.has(q)?'open':''}><summary><span>${esc(n)}${a.length>1?` <small>${nf(a.length)}${L('টি','')}</small>`:''}</span><span class="num">${tk(sum(a,k))}</span></summary>${a.sort((x,y)=>y.d.localeCompare(x.d)).map(line).join('')}<button class="row act" ${add}>${L('আরেকটি যোগ করুন','Add another')}</button></details>`}).join('')};
+ $('sheet').innerHTML=!ready[0]||!ready[1]?'':`<h2>${L('টাকা এসেছে','Money in')}</h2><div class="grp">${part('in')}<div class="row tot"><span>${L('মোট আয়','Total income')}</span><span class="num plus">${tk(sum(E,'in'))}</span></div></div><h2>${L('টাকা গেছে','Money out')}</h2><div class="grp">${part('ex')}<div class="row tot"><span>${L('মোট খরচ','Total expenses')}</span><span class="num">${tk(sum(E,'ex'))}</span></div></div>`;
+ $('sheet').hidden=mode!=='cat';document.querySelector('.find').hidden=$('list').hidden=mode==='cat';
+ document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===mode))}
+$('sheet').addEventListener('toggle',e=>{const q=e.target.dataset.q;if(q!==undefined)opened[e.target.open?'add':'delete'](q)},true);
+
+// ---- entry sheet
+function openE(e){draft={type:'e',old:e?.d?.slice(0,7),id:e?.id,isNew:!e?.id,k:'ex',c:cfg.lastc||'',nc:'',a:'',d:month===iso().slice(0,7)?iso():month+'-01',n:'',cl:'',u:'',r:cfg.rate||'',...e};if(draft.isNew&&!cats(draft.k).some(c=>c.id===draft.c))draft.c=cats(draft.k)[0]?.id||'+';show()}
+function openC(t,id){const c=cfg.cats?.[id];draft={type:'c',id,isNew:!id,k:t,w:'',f:false,o:Date.now(),...(c?{k:c.t,w:c.n,f:!!c.f,o:c.o||0}:{})};show()}
+function openD(d){draft={type:'d',id:d?.id,isNew:!d,k:'lent',w:'',a:'',p:0,d:iso(),due:'',n:'',...d};show()}
+const fld=(k,b,e,x='')=>`<div class="row"><label for="i-${k}">${L(b,e)}</label><input id="i-${k}" data-k="${k}" value="${esc(draft[k])}" ${x}></div>`;
+function show(){form();$('ferr').textContent='';if(!$('dlg').open)$('dlg').showModal();if(draft.isNew)$(draft.type==='e'?'i-a':'i-w').focus()}
+function form(){
+ if(draft.type==='c')return formC();const E=draft.type==='e',mo='inputmode="decimal" autocomplete="off"',dt='type="date"';$('dh').textContent=E?(draft.isNew?L('নতুন এন্ট্রি','New entry'):L('এন্ট্রি বদলান','Edit entry')):draft.isNew?L('নতুন ধার-দেনা','New loan'):L('ধার-দেনা বদলান','Edit loan');$('del').hidden=draft.isNew;
+ const seg=`<div class="seg" style="margin-top:8px">${(E?[['ex','খরচ','Expense'],['in','আয়','Income']]:[['lent','আমি পাব','Owes me'],['owe','আমি দেব','I owe']]).map(s=>`<button type="button" data-s="${s[0]}" aria-pressed="${s[0]===draft.k}">${L(s[1],s[2])}</button>`).join('')}</div><div id="amt"><label for="i-a">৳</label><input id="i-a" data-k="a" ${mo} placeholder="0" aria-label="${L('টাকা','Amount')}" value="${esc(draft.a)}"></div>`;
+ $('body').innerHTML=seg+`<div class="grp">`+(E?`<div class="row"><label for="i-c">${L('খাত','Category')}</label><select id="i-c" data-k="c">${[...cats(draft.k),...allCats().filter(c=>c.x&&c.id===draft.c)].map(c=>`<option value="${esc(c.id)}" ${c.id===draft.c?'selected':''}>${esc(c.n)}</option>`).join('')}<option value="+" ${draft.c==='+'?'selected':''}>${L('+ নতুন খাত','+ New category')}</option></select></div>${draft.c==='+'?fld('nc','খাতের নাম','Category name','maxlength="40" autocomplete="off"'):''}${free(draft.c)?fld('cl','ক্লায়েন্ট','Client','list="cls" maxlength="60"'):''}${fld('d','তারিখ','Date',dt)}${fld('n','নোট','Note','maxlength="200"')}</div>${free(draft.c)?`<div class="grp">${fld('u','ডলার','Dollars',mo+' placeholder="$"')}${fld('r','১ ডলার = টাকা','Taka per dollar',mo)}</div><datalist id="cls">${[...new Set([...(cfg.clients||[]),...all().map(e=>e.cl)].filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`:''}`
+ :`${fld('w','কার নাম','Person','maxlength="60"')}${fld('p','শোধ হয়েছে','Paid back',mo)}${fld('d','তারিখ','Date',dt)}${fld('due','ফেরতের তারিখ','Due date',dt)}${fld('n','নোট','Note','maxlength="200"')}</div>`)}
+function formC(){$('dh').textContent=draft.isNew?L('নতুন খাত','New category'):L('খাত বদলান','Edit category');$('del').hidden=draft.isNew;
+ $('body').innerHTML=`<div class="seg" style="margin-top:8px">${[['ex','খরচ','Expense'],['in','আয়','Income']].map(s=>`<button type="button" data-s="${s[0]}" aria-pressed="${s[0]===draft.k}" ${draft.isNew?'':'disabled'}>${L(s[1],s[2])}</button>`).join('')}</div><div class="grp">${fld('w','নাম','Name','maxlength="40" autocomplete="off"')}${draft.k==='in'?`<div class="row"><label for="i-f">${L('ক্লায়েন্ট ও ডলার','Client and dollars')}</label><input type="checkbox" class="sw" id="i-f" ${draft.f?'checked':''}></div>`:''}</div>${draft.k==='in'?`<p class="foot">${L('ফ্রিল্যান্স আয়ের জন্য চালু করুন। এন্ট্রিতে ক্লায়েন্টের নাম আর ডলারের হিসাব আসবে।','Turn this on for freelance income. Entries then ask for the client and the dollar amount.')}</p>`:''}`}
+$('body').addEventListener('change',e=>{if(e.target.id==='i-f')draft.f=e.target.checked});
+$('body').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;draft[k]=e.target.value;if(k==='u'||k==='r'){const x=val(draft.u)*val(draft.r);if(x>0){draft.a=Math.round(x*100)/100;$('i-a').value=draft.a}}if(k==='c')form()});
+$('body').addEventListener('click',e=>{const s=e.target.dataset.s;if(!s||s===draft.k)return;draft.k=s;if(draft.type==='e')draft.c=cats(s)[0]?.id||'+';form()});
+const nid=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),queue={};
+// one write at a time per document; the touch document tells the Mac there is something new
+const write=(path,data)=>queue[path]=(queue[path]||Promise.resolve()).catch(()=>{}).then(async()=>{if(!db)throw{code:'unavailable'};await db.merge(path,data);db.merge('book/touch',{t:Date.now()}).catch(()=>{})});
+const why=x=>x?.code==='permission-denied'?L('Firestore rules এই অ্যাকাউন্টকে অনুমতি দিচ্ছে না। UID মিলিয়ে দেখুন।','Firestore rules refuse this account. Check the UID.'):x?.code==='resource-exhausted'?L('Firebase-এর আজকের ফ্রি সীমা শেষ। কাল আবার চেষ্টা করুন।','Today’s free Firebase limit is used up. Try again tomorrow.'):L('সেভ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।','Not saved. Check your connection and try again.');
+const save=(p,d)=>write(p,d).then(()=>toast(L('সেভ হয়েছে','Saved')),x=>toast(why(x)));
+$('f').onsubmit=async ev=>{ev.preventDefault();if(busy)return;const x=draft,a=val(x.a),bad=(m,i)=>{$('ferr').textContent=m;$(i)?.focus()};
+ const taken=(n,t,id)=>cats(t).some(c=>c.id!==id&&c.n.toLowerCase()===n.toLowerCase());
+ if(x.type==='c'){const n=x.w.trim();if(!n)return bad(L('খাতের নাম লিখুন।','Enter a name.'),'i-w');if(taken(n,x.k,x.id))return bad(L('এই নামের খাত আছে।','That category exists.'),'i-w');
+  busy=true;$('save').disabled=true;try{await write('book/settings',{cats:{[x.id||'c'+nid()]:{n,t:x.k,f:x.k==='in'&&x.f,o:x.o,x:false}}});$('dlg').close();toast(L('সেভ হয়েছে','Saved'))}catch(e){$('ferr').textContent=why(e)}finally{busy=false;$('save').disabled=false}return}
+ if(x.type==='d'&&!x.w.trim())return bad(L('কার সাথে লেনদেন, নাম লিখুন।','Enter the person’s name.'),'i-w');
+ if(!(a>0))return bad(L('টাকার পরিমাণ সংখ্যায় লিখুন, যেমন ৫০০।','Enter the amount as a number, such as 500.'),'i-a');
+ if(!/^\d{4}-\d\d-\d\d$/.test(x.d))return bad(L('তারিখ দিন।','Pick a date.'),'i-d');
+ if(x.type==='e'&&x.c==='+'){const n=x.nc.trim();if(!n)return bad(L('খাতের নাম লিখুন।','Enter a category name.'),'i-nc');if(taken(n,x.k))return bad(L('এই নামের খাত আছে, তালিকা থেকে বেছে নিন।','That category exists. Choose it from the list.'),'i-c')}
+ busy=true;$('save').disabled=true;const id=x.id||nid();
+ try{if(x.type==='e'){if(x.c==='+'){const c='c'+nid();await write('book/settings',{cats:{[c]:{n:x.nc.trim(),t:x.k,f:false,o:Date.now(),x:false}}});x.c=c}const f=free(x.c),u=f?val(x.u)||0:0,r=u?val(x.r)||0:0,m=x.d.slice(0,7),cl=f?x.cl.trim():'';
+   await write('months/'+m,{e:{[id]:{k:x.k,c:x.c,a,d:x.d,n:x.n.trim(),cl,u,r,t:x.t||Date.now()}}});
+   if(x.old&&!x.isNew&&x.old!==m)await write('months/'+x.old,{e:{[id]:null}});
+   const s={};if(x.isNew&&x.k==='ex'&&x.c!==cfg.lastc)s.lastc=x.c;if(r&&r!==cfg.rate)s.rate=r;if(cl&&x.isNew&&!(cfg.clients||[]).includes(cl))s.clients=[...(cfg.clients||[]),cl];if(Object.keys(s).length)write('book/settings',s).catch(()=>{});
+   month=m}
+  else{const p=val(x.p||0);await write('book/debts',{e:{[id]:{k:x.k,w:x.w.trim(),a,p:p>0?p:0,d:x.d,due:x.due||'',n:x.n.trim()}}})}
+  $('dlg').close();render();toast(L('সেভ হয়েছে','Saved'))}
+ catch(e){$('ferr').textContent=why(e)}finally{busy=false;$('save').disabled=false}};
+$('del').onclick=async()=>{if(busy)return;busy=true;const x=draft;
+ if(x.type==='c'){const c={...cfg.cats[x.id]},used=all().some(e=>e.c===x.id);try{await write('book/settings',{cats:{[x.id]:used?{x:true}:null},budgets:{[x.id]:0}});$('dlg').close();toast(L('খাত মুছে ফেলা হয়েছে','Category deleted'),()=>write('book/settings',{cats:{[x.id]:{...c,x:false}}}).catch(e=>toast(why(e))))}catch(e){$('ferr').textContent=why(e)}finally{busy=false}return}
+ const p=x.type==='e'?'months/'+x.old:'book/debts',o=(x.type==='e'?months[x.old]:debts)?.[x.id];
+ try{await write(p,{e:{[x.id]:null}});$('dlg').close();toast(L('মুছে ফেলা হয়েছে','Deleted'),o&&(()=>write(p,{e:{[x.id]:{...o}}}).catch(e=>toast(why(e)))))}catch(e){$('ferr').textContent=why(e)}finally{busy=false}};
+$('cancel').onclick=()=>$('dlg').close();$('dlg').addEventListener('close',()=>{draft=null});
+let tt;function toast(s,undo){const t=$('toast');t.textContent=s;if(undo){const b=document.createElement('button');b.textContent=L('ফিরিয়ে আনুন','Undo');b.onclick=()=>{t.hidden=true;undo()};t.append(b)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?8000:2500)}
+
+// ---- page events
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;
+ if(s.v){view=s.v;render();$('scroll').scrollTop=0}else if(s.e)openE({id:s.e,...months[s.m][s.e]});else if(s.d)openD({id:s.d,...debts[s.d]});else if(s.new)openD();
+ else if(s.o){mode=s.o;store.set('mode',mode);render();write('book/settings',{mode}).catch(()=>{})}else if(s.n!==undefined){const [c,...n]=s.n.split('|');openE({k:s.k,c,cl:n.join('|')})}
+ else if(s.ec)openC('',s.ec);else if(s.nc)openC(s.nc);
+ else if(s.rc!==undefined)save('book/settings',{clients:cfg.clients.filter((_,i)=>i!==+s.rc)});
+ else if(s.ac)addClient()});
+const addClient=()=>{const n=$('newcl').value.trim();if(!n)return $('newcl').focus();if((cfg.clients||[]).includes(n))return toast(L('এই নাম আগে থেকেই আছে','Already in the list'));$('newcl').blur();save('book/settings',{clients:[...(cfg.clients||[]),n]})};
+$('v-set').addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='newcl')addClient()});
+$('add').onclick=()=>view==='debt'?openD():openE();
+$('prev').onclick=()=>{month=shift(month,-1);render()};$('next').onclick=()=>{month=shift(month,1);render()};
+$('lang').onclick=()=>{lang=L('en','bn');store.set('lang',lang);render();write('book/settings',{lang}).catch(()=>{})};$('q').oninput=$('fc').onchange=list;
+$('buds').addEventListener('change',e=>{const k=e.target.dataset.b,v=e.target.value.trim(),n=v?val(v):0;if(!k)return;if(Number.isNaN(n))return toast(L('সংখ্যা লিখুন','Enter a number'));save('book/settings',{budgets:{[k]:n}})});
+$('scroll').addEventListener('focusout',()=>setTimeout(()=>db&&!$('scroll').contains(document.activeElement)&&render(),60));
+async function give(name,data,type){const file=new File([data],name,{type});
+ if(/iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]})}catch{}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+$('csv').onclick=()=>{const q=v=>{v=String(v??'');if(/^[=+@-]/.test(v)&&isNaN(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+ give('my-ledger.csv','\ufeff'+[L(['তারিখ','ধরন','খাত','আয়','খরচ','ডলার','রেট','ক্লায়েন্ট','নোট'],['Date','Type','Category','Income','Expense','USD','Rate','Client','Note']),...all().sort((a,b)=>a.d.localeCompare(b.d)).map(e=>[e.d,e.k==='in'?L('আয়','Income'):L('খরচ','Expense'),cn(e.c),e.k==='in'?e.a:'',e.k==='ex'?e.a:'',e.u||'',e.r||'',e.cl,e.n])].map(r=>r.map(q).join(',')).join('\r\n'),'text/csv')};
+$('exp').onclick=()=>give('my-ledger-backup.json',JSON.stringify({app:'my-ledger',v:1,months,debts,settings:cfg}),'application/json');
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let b;try{b=JSON.parse(await f.text());if(b.app!=='my-ledger'||typeof b.months!=='object')throw 0}catch{return toast(L('এটি এই অ্যাপের ব্যাকআপ ফাইল নয়','Not a backup from this app'))}
+ try{let n=0;await write('book/settings',b.settings||{});if(Object.keys(b.debts||{}).length)await write('book/debts',{e:b.debts});for(const [m,x] of Object.entries(b.months))if(/^\d{4}-\d\d$/.test(m)){await write('months/'+m,{e:x});n+=Object.values(x).filter(Boolean).length}toast(L(`${nf(n)}টি এন্ট্রি আনা হয়েছে`,`${n} entries restored`))}catch(x){toast(why(x))}};
+
+// ---- start
+let stop=[],wait;
+const screen=(out,msg='')=>{document.body.classList.toggle('out',out);$('login').hidden=!out;$('lmsg').textContent=msg};
+function open(d){db=d;stop.forEach(f=>f());stop=[];clearTimeout(wait);if(!d){months={};debts={};cfg={};ready=[0,0];return screen(true)}
+ screen(false);const got=()=>{if(ready[0]>1&&ready[1]>1){clearTimeout(wait);$('note').hidden=true}render()},say=m=>{$('note').hidden=false;$('note').textContent=m;$('note').removeAttribute('data-en')};
+ wait=setTimeout(()=>say(L('ইন্টারনেট নেই। এন্ট্রি এই ডিভাইসে জমা হচ্ছে, সংযোগ এলে চলে যাবে।','You’re offline. Entries are kept on this device and sent when you reconnect.')),10000);
+ const dead=e=>{clearTimeout(wait);say(why(e))};
+ stop=[d.watch('months',s=>{months={};s.docs.forEach(d=>months[d.id]=d.data.e||{});ready[0]=s.fromCache?(s.empty?0:1):2;got()},dead),
+  d.watch('book',s=>{debts={};cfg={};nsync={};touch=0;s.docs.forEach(d=>{if(d.id==='debts')debts=d.data.e||{};if(d.id==='settings'){cfg=d.data;if(cfg.lang)store.set('lang',lang=cfg.lang);if(cfg.mode)store.set('mode',mode=cfg.mode)}if(d.id==='sync')nsync=d.data;if(d.id==='touch')touch=d.data.t||0});ready[1]=s.fromCache?(s.empty?0:1):2;got()},dead)]}
+$('lf').onsubmit=async e=>{e.preventDefault();$('lgo').disabled=true;$('lmsg').textContent='';
+ try{await cloud.login($('lmail').value.trim(),$('lpass').value);$('lpass').value=''}
+ catch(x){$('lmsg').textContent=/network/.test(x.code)?L('ইন্টারনেট সংযোগ দেখুন।','Check your connection.'):/too-many/.test(x.code)?L('অনেকবার ভুল হয়েছে। কিছুক্ষণ পরে চেষ্টা করুন।','Too many attempts. Try again later.'):/credential|password|user|email/.test(x.code)?L('ইমেইল বা পাসওয়ার্ড মেলেনি।','The email or password is wrong.'):L('সাইন ইন হয়নি: ','Sign-in failed: ')+(x.code||x.message)}
+ $('lgo').disabled=false};
+$('out').onclick=()=>cloud.logout();
+render();document.body.classList.add('out');
+if(!window.FIREBASE_CONFIG?.apiKey||/PASTE/.test(window.FIREBASE_CONFIG.apiKey)){screen(true,L('config.js ফাইলে Firebase-এর তথ্য বসানো হয়নি।','Firebase details are missing from config.js.'));$('lf').hidden=true}
+else cloud=connect(window.FIREBASE_CONFIG,open);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
