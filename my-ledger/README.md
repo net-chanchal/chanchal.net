@@ -11,7 +11,7 @@ iPhone / iPad / Mac browser  ->  Firebase (Auth + Firestore)  ->  Mac helper  ->
 - Monthly view of money in, money out and what is left, by category or by date
 - Your own categories, clients, monthly limits, loans and debts
 - Dollar income with an exchange rate
-- Works offline on iPhone, iPad and Android, and syncs when the connection returns. On a computer it needs a connection
+- On iPhone, iPad and Android, entries made after the connection drops are kept and sent later. Opening the app needs a connection. On a computer, saving needs one too
 - One Numbers file per year, kept up to date when entries are added, edited or deleted
 - CSV export, full backup and restore
 
@@ -23,7 +23,9 @@ iPhone / iPad / Mac browser  ->  Firebase (Auth + Firestore)  ->  Mac helper  ->
 | `config.js` | Firebase web config for your project |
 | `cloud.js` | Sign-in and storage, bundled with the Firebase SDK |
 | `cloud.src.js` | Readable source of `cloud.js` |
-| `sw.js`, `manifest.webmanifest`, `icon-*.png` | Offline support and Home Screen icon |
+| `icon-*.png` | Home Screen icon |
+| `manifest.webmanifest` | No longer linked: Safari on macOS requested it in an endless loop |
+| `sw.js` | Removes the service worker that earlier versions installed. Keep it |
 | `firestore.rules` | Security rules to paste into the Firebase console |
 | `mac-numbers/` | The helper that writes to Apple Numbers |
 

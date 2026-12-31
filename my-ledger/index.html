@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#000" media="(prefers-color-scheme:dark)">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="আমার হিসাব">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-512.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-512.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>
 /* iOS look: grouped background, inset rounded lists, system colours, a floating tab bar */
 :root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--soft:light-dark(#6c6c72,#a0a0a8);--line:light-dark(#3c3c4333,#54545899);--fill:light-dark(#7676801f,#7676803d);--thumb:light-dark(#fff,#636366);--tint:light-dark(#b4232d,#ff6961);--in:light-dark(#1b7f37,#30d158);--glass:light-dark(#ffffffc7,#2c2c2ec7)}
@@ -243,7 +243,7 @@ $('out').onclick=()=>cloud.logout();
 render();document.body.classList.add('out');
 if(!window.FIREBASE_CONFIG?.apiKey||/PASTE/.test(window.FIREBASE_CONFIG.apiKey)){screen(true,L('config.js ফাইলে Firebase-এর তথ্য বসানো হয়নি।','Firebase details are missing from config.js.'));$('lf').hidden=true}
 else connect(window.FIREBASE_CONFIG,open,PHONE).then(c=>cloud=c);
-// The offline copy of the app is for phones. A computer drops it, so nothing keeps running in the background.
-if('serviceWorker'in navigator){if(PHONE)navigator.serviceWorker.register('sw.js').catch(()=>{});
- else{navigator.serviceWorker.getRegistrations().then(a=>a.forEach(r=>r.scope===new URL('./',location).href&&r.unregister())).catch(()=>{});self.caches?.keys().then(k=>k.forEach(n=>n.startsWith('my-ledger-')&&caches.delete(n))).catch(()=>{})}}
+// Earlier versions installed a service worker that kept Safari busy in the background. Remove it everywhere.
+if('serviceWorker'in navigator){navigator.serviceWorker.getRegistrations().then(a=>Promise.all(a.filter(r=>r.scope===new URL('./',location).href).map(r=>r.unregister()))).catch(()=>{});
+ self.caches?.keys().then(k=>k.forEach(n=>n.startsWith('my-ledger-')&&caches.delete(n))).catch(()=>{})}
 </script></body></html>
