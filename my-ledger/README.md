@@ -11,7 +11,7 @@ iPhone / iPad / Mac browser  ->  Firebase (Auth + Firestore)  ->  Mac helper  ->
 - Monthly view of money in, money out and what is left, by category or by date
 - Your own categories, clients, monthly limits, loans and debts
 - Dollar income with an exchange rate
-- Works offline and syncs when the connection returns
+- Works offline on iPhone, iPad and Android, and syncs when the connection returns. On a computer it needs a connection
 - One Numbers file per year, kept up to date when entries are added, edited or deleted
 - CSV export, full backup and restore
 

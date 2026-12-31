@@ -181,12 +181,12 @@ const save=(p,d)=>write(p,d).then(()=>toast(L('সেভ হয়েছে','Sa
 $('f').onsubmit=async ev=>{ev.preventDefault();if(busy)return;const x=draft,a=val(x.a),bad=(m,i)=>{$('ferr').textContent=m;$(i)?.focus()};
  const taken=(n,t,id)=>cats(t).some(c=>c.id!==id&&c.n.toLowerCase()===n.toLowerCase());
  if(x.type==='c'){const n=x.w.trim();if(!n)return bad(L('খাতের নাম লিখুন।','Enter a name.'),'i-w');if(taken(n,x.k,x.id))return bad(L('এই নামের খাত আছে।','That category exists.'),'i-w');
-  busy=true;$('save').disabled=true;try{await write('book/settings',{cats:{[x.id||'c'+nid()]:{n,t:x.k,f:x.k==='in'&&x.f,o:x.o,x:false}}});$('dlg').close();toast(L('সেভ হয়েছে','Saved'))}catch(e){$('ferr').textContent=why(e)}finally{busy=false;$('save').disabled=false}return}
+  busy=true;$('save').disabled=true;try{await write('book/settings',{cats:{[x.id=x.id||'c'+nid()]:{n,t:x.k,f:x.k==='in'&&x.f,o:x.o,x:false}}});$('dlg').close();toast(L('সেভ হয়েছে','Saved'))}catch(e){$('ferr').textContent=why(e)}finally{busy=false;$('save').disabled=false}return}
  if(x.type==='d'&&!x.w.trim())return bad(L('কার সাথে লেনদেন, নাম লিখুন।','Enter the person’s name.'),'i-w');
  if(!(a>0))return bad(L('টাকার পরিমাণ সংখ্যায় লিখুন, যেমন ৫০০।','Enter the amount as a number, such as 500.'),'i-a');
  if(!/^\d{4}-\d\d-\d\d$/.test(x.d))return bad(L('তারিখ দিন।','Pick a date.'),'i-d');
  if(x.type==='e'&&x.c==='+'){const n=x.nc.trim();if(!n)return bad(L('খাতের নাম লিখুন।','Enter a category name.'),'i-nc');if(taken(n,x.k))return bad(L('এই নামের খাত আছে, তালিকা থেকে বেছে নিন।','That category exists. Choose it from the list.'),'i-c')}
- busy=true;$('save').disabled=true;const id=x.id||nid();
+ busy=true;$('save').disabled=true;const id=x.id=x.id||nid();
  try{if(x.type==='e'){if(x.c==='+'){const c='c'+nid();await write('book/settings',{cats:{[c]:{n:x.nc.trim(),t:x.k,f:false,o:Date.now(),x:false}}});x.c=c}const f=free(x.c),u=f?val(x.u)||0:0,r=u?val(x.r)||0:0,m=x.d.slice(0,7),cl=f?x.cl.trim():'';
    await write('months/'+m,{e:{[id]:{k:x.k,c:x.c,a,d:x.d,n:x.n.trim(),cl,u,r,t:x.t||Date.now()}}});
    if(x.old&&!x.isNew&&x.old!==m)await write('months/'+x.old,{e:{[id]:null}});
@@ -226,11 +226,12 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
  try{let n=0;await write('book/settings',b.settings||{});if(Object.keys(b.debts||{}).length)await write('book/debts',{e:b.debts});for(const [m,x] of Object.entries(b.months))if(/^\d{4}-\d\d$/.test(m)){await write('months/'+m,{e:x});n+=Object.values(x).filter(Boolean).length}toast(L(`${nf(n)}টি এন্ট্রি আনা হয়েছে`,`${n} entries restored`))}catch(x){toast(why(x))}};
 
 // ---- start
+const PHONE=/iPhone|iPad|Android/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
 let stop=[],wait;
 const screen=(out,msg='')=>{document.body.classList.toggle('out',out);$('login').hidden=!out;$('lmsg').textContent=msg};
 function open(d){db=d;stop.forEach(f=>f());stop=[];clearTimeout(wait);if(!d){months={};debts={};cfg={};ready=[0,0];return screen(true)}
  screen(false);const got=()=>{if(ready[0]>1&&ready[1]>1){clearTimeout(wait);$('note').hidden=true}render()},say=m=>{$('note').hidden=false;$('note').textContent=m;$('note').removeAttribute('data-en')};
- wait=setTimeout(()=>say(L('ইন্টারনেট নেই। এন্ট্রি এই ডিভাইসে জমা হচ্ছে, সংযোগ এলে চলে যাবে।','You’re offline. Entries are kept on this device and sent when you reconnect.')),10000);
+ wait=setTimeout(()=>say(cloud?.keep?L('ইন্টারনেট নেই। এন্ট্রি এই ডিভাইসে জমা হচ্ছে, সংযোগ এলে চলে যাবে।','You’re offline. Entries are kept on this device and sent when you reconnect.'):L('ইন্টারনেট নেই। কম্পিউটারে এন্ট্রি দিতে সংযোগ লাগবে।','You’re offline. On a computer you need a connection to save entries.')),10000);
  const dead=e=>{clearTimeout(wait);say(why(e))};
  stop=[d.watch('months',s=>{months={};s.docs.forEach(d=>months[d.id]=d.data.e||{});ready[0]=s.fromCache?(s.empty?0:1):2;got()},dead),
   d.watch('book',s=>{debts={};cfg={};nsync={};touch=0;s.docs.forEach(d=>{if(d.id==='debts')debts=d.data.e||{};if(d.id==='settings'){cfg=d.data;if(cfg.lang)store.set('lang',lang=cfg.lang);if(cfg.mode)store.set('mode',mode=cfg.mode)}if(d.id==='sync')nsync=d.data;if(d.id==='touch')touch=d.data.t||0});ready[1]=s.fromCache?(s.empty?0:1):2;got()},dead)]}
@@ -241,6 +242,8 @@ $('lf').onsubmit=async e=>{e.preventDefault();$('lgo').disabled=true;$('lmsg').t
 $('out').onclick=()=>cloud.logout();
 render();document.body.classList.add('out');
 if(!window.FIREBASE_CONFIG?.apiKey||/PASTE/.test(window.FIREBASE_CONFIG.apiKey)){screen(true,L('config.js ফাইলে Firebase-এর তথ্য বসানো হয়নি।','Firebase details are missing from config.js.'));$('lf').hidden=true}
-else cloud=connect(window.FIREBASE_CONFIG,open);
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+else connect(window.FIREBASE_CONFIG,open,PHONE).then(c=>cloud=c);
+// The offline copy of the app is for phones. A computer drops it, so nothing keeps running in the background.
+if('serviceWorker'in navigator){if(PHONE)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ else{navigator.serviceWorker.getRegistrations().then(a=>a.forEach(r=>r.scope===new URL('./',location).href&&r.unregister())).catch(()=>{});self.caches?.keys().then(k=>k.forEach(n=>n.startsWith('my-ledger-')&&caches.delete(n))).catch(()=>{})}}
 </script></body></html>
